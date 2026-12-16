@@ -7,8 +7,6 @@ on:
   pull_request:
     branches:
       - '**'
-<<<<<<< HEAD
-=======
   workflow_call:
     inputs:
       ci_target_ref:
@@ -18,7 +16,6 @@ on:
     inputs:
       name:
         description: "Manual trigger"
->>>>>>> 7c5e354 (Update CI and remove Kilted (#75))
 
 jobs:
   build:
@@ -27,13 +24,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-<<<<<<< HEAD
           - docker_image: ubuntu:24.04
             ros_distribution: jazzy
-=======
-          - docker_image: ubuntu:26.04
-            ros_distribution: rolling
->>>>>>> 7c5e354 (Update CI and remove Kilted (#75))
     container:
       image: ${{ matrix.docker_image }}
 
@@ -46,10 +38,7 @@ jobs:
       id: setup_ros
       continue-on-error: true
       with:
-        # Rolling binaries for Ubuntu Resolute are only published to the
-        # ros2-testing repository
-        # Revert once Rolling syncs to the main repository
-        use-ros2-testing: true
+        use-ros2-testing: false
         required-ros-distributions: ${{ matrix.ros_distribution }}
 
     # Retry setup-ros once: its apt install sometimes hits Ubuntu mirrors mid-sync (404s)
@@ -59,7 +48,7 @@ jobs:
     - if: steps.setup_ros.outcome == 'failure'
       uses: ros-tooling/setup-ros@0.7.19
       with:
-        use-ros2-testing: true
+        use-ros2-testing: false
         required-ros-distributions: ${{ matrix.ros_distribution }}
 
     - uses : ros-tooling/action-ros-ci@0.4.8
