@@ -1,0 +1,29 @@
+name: Weekly
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Mondays at 06:33 UTC
+    - cron:  '33 6 * * 1'
+
+jobs:
+
+    Lyrical:
+        uses: micro-ROS/micro_ros_utilities/.github/workflows/ci.yml@lyrical
+        with:
+            ci_target_ref: 'lyrical'
+
+    Jazzy:
+        uses: micro-ROS/micro_ros_utilities/.github/workflows/ci.yml@jazzy
+        with:
+            ci_target_ref: 'jazzy'
+
+    Rolling:
+        uses: micro-ROS/micro_ros_utilities/.github/workflows/ci.yml@rolling
+        with:
+            ci_target_ref: 'rolling'
+
+    Humble:
+        uses: micro-ROS/micro_ros_utilities/.github/workflows/ci.yml@humble
+        with:
+            ci_target_ref: 'humble'
