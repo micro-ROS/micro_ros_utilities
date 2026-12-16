@@ -3,7 +3,7 @@ name: CI micro_ros_utilities
 on:
   push:
     branches:
-      - rolling
+      - lyrical
   pull_request:
     branches:
       - '**'
@@ -25,7 +25,7 @@ jobs:
       matrix:
         include:
           - docker_image: ubuntu:26.04
-            ros_distribution: rolling
+            ros_distribution: lyrical
     container:
       image: ${{ matrix.docker_image }}
 
@@ -38,10 +38,7 @@ jobs:
       id: setup_ros
       continue-on-error: true
       with:
-        # Rolling binaries for Ubuntu Resolute are only published to the
-        # ros2-testing repository
-        # Revert once Rolling syncs to the main repository
-        use-ros2-testing: true
+        use-ros2-testing: false
         required-ros-distributions: ${{ matrix.ros_distribution }}
 
     # Retry setup-ros once: its apt install sometimes hits Ubuntu mirrors mid-sync (404s)
@@ -51,7 +48,7 @@ jobs:
     - if: steps.setup_ros.outcome == 'failure'
       uses: ros-tooling/setup-ros@0.7.19
       with:
-        use-ros2-testing: true
+        use-ros2-testing: false
         required-ros-distributions: ${{ matrix.ros_distribution }}
 
     - uses : ros-tooling/action-ros-ci@0.4.8
