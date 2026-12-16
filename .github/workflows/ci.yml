@@ -76,8 +76,8 @@ jobs:
       run: |
         . /opt/ros/${{ matrix.ros_distribution }}/setup.sh
 
-        colcon lcov-result --initial --lcov-args="--ignore-errors=mismatch"
-        colcon lcov-result --packages-select micro_ros_utilities --lcov-args="--ignore-errors=mismatch"
+        colcon lcov-result --initial --lcov-args="--ignore-errors=mismatch,inconsistent"
+        colcon lcov-result --packages-select micro_ros_utilities --lcov-args="--ignore-errors=mismatch,inconsistent"
         test -s lcov/total_coverage.info
 
         # Headers may have no instrumented code, leaving their pattern unused.
