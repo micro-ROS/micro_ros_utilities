@@ -7,6 +7,15 @@ on:
   pull_request:
     branches:
       - '**'
+  workflow_call:
+    inputs:
+      ci_target_ref:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Manual trigger"
 
 jobs:
   build:
@@ -22,13 +31,30 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+      with:
+        ref: ${{ inputs.ci_target_ref }}
 
     - uses: ros-tooling/setup-ros@0.7.19
+      id: setup_ros
+      continue-on-error: true
       with:
+        use-ros2-testing: false
+        required-ros-distributions: ${{ matrix.ros_distribution }}
+
+    # Retry setup-ros once: its apt install sometimes hits Ubuntu mirrors mid-sync (404s)
+    - if: steps.setup_ros.outcome == 'failure'
+      run: sleep 120
+
+    - if: steps.setup_ros.outcome == 'failure'
+      uses: ros-tooling/setup-ros@0.7.19
+      with:
+        use-ros2-testing: false
         required-ros-distributions: ${{ matrix.ros_distribution }}
 
     - uses : ros-tooling/action-ros-ci@0.4.8
       with:
         package-name: "micro_ros_utilities"
         target-ros2-distro: ${{ matrix.ros_distribution }}
+        # action-ros-ci re-clones the repo at github.sha (the default branch on weekly runs)
+        ref: ${{ inputs.ci_target_ref }}
         coverage-result: false
